@@ -1,3 +1,4 @@
+import os
 from openai import OpenAI
 from context import TWIN_SYSTEM_PROMPT
 from tools import tools, handle_tool_calls
@@ -5,11 +6,15 @@ from styles import CSS, JS, EXAMPLES
 from dotenv import load_dotenv
 import gradio as gr
 
+
 load_dotenv(override=True)
 
-MODEL_NAME = "gpt-5.4-mini"
+MODEL_NAME = "gemini-3.5-flash-lite"
 
-openai = OpenAI()
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+google_api_key = os.getenv("GOOGLE_API_KEY")
+
+openai = OpenAI(base_url=GEMINI_BASE_URL, api_key=google_api_key)
 
 system = [{"role": "system", "content": TWIN_SYSTEM_PROMPT}]
 
@@ -34,4 +39,9 @@ if __name__ == "__main__":
         title="Digital Twin",
         description="Talk to my AI twin about my career",
         chatbot=gr.Chatbot(show_label=False),
-    ).launch(css=CSS, js=JS, theme=gr.themes.Base())
+    ).launch(
+         ssr_mode=False,
+    theme=gr.themes.Base(),
+    server_name="0.0.0.0",
+    server_port=int(os.environ.get("PORT", 7860))
+)
